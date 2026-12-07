@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecompOS — Climbing &amp; Fat Loss Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">RECOMP OS</span>
+        <div>
+          <h1>Body Recomposition &amp; Climbing Fuel</h1>
+          <p class="subtitle">5'10" (178 cm) &bull; Baseline: 74.60 kg &bull; Goal: Belly Fat Loss + Wall Performance</p>
+        </div>
+      </div>
+
+      <div class="day-mode-toggle" role="group" aria-label="Day Type Selector">
+        <button id="btnRestDay" class="mode-btn active" data-mode="rest">
+          Rest / Desk Day
+          <span>1,950 kcal</span>
+        </button>
+        <button id="btnActiveDay" class="mode-btn" data-mode="active">
+          Climb / 5K Day
+          <span>2,125 kcal (+Carbs)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" aria-label="Dashboard Sections">
+      <button class="tab-btn active" data-tab="tracker">1. Daily Tracker &amp; Weight</button>
+      <button class="tab-btn" data-tab="mealprep">2. 5-Day Prep &amp; UK Shop</button>
+      <button class="tab-btn" data-tab="apps">3. App Setup Guide</button>
+      <button class="tab-btn" data-tab="restaurant">4. Pub &amp; Restaurant Estimator</button>
+    </nav>
+
+    <!-- TAB 1: DAILY TRACKER & WEIGHT -->
+    <main id="tab-tracker" class="tab-panel active">
+      <!-- Macro Progress Summary -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Daily Macro Progress</h2>
+            <p class="muted" id="modeNote">Standard deficit day (~450 kcal below maintenance).</p>
+          </div>
+          <div class="btn-group">
+            <button id="exportDataBtn" class="btn btn-outline btn-sm" title="Download backup JSON">Export JSON</button>
+            <button id="importDataBtn" class="btn btn-outline btn-sm" title="Restore from backup JSON">Import JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+            <button id="resetDayBtn" class="btn btn-ghost btn-sm">Reset Today</button>
+          </div>
+        </div>
+
+        <div class="macro-grid">
+          <div class="macro-box">
+            <div class="macro-top">
+              <span class="macro-label">Calories</span>
+              <span class="macro-val"><strong id="calConsumed">0</strong> / <span id="calTarget">1950</span> kcal</span>
+            </div>
+            <div class="progress-track"><div id="calBar" class="progress-fill cal"></div></div>
+          </div>
+
+          <div class="macro-box">
+            <div class="macro-top">
+              <span class="macro-label">Protein (1.9g/kg)</span>
+              <span class="macro-val"><strong id="proConsumed">0</strong> / <span id="proTarget">145</span> g</span>
+            </div>
+            <div class="progress-track"><div id="proBar" class="progress-fill pro"></div></div>
+          </div>
+
+          <div class="macro-box">
+            <div class="macro-top">
+              <span class="macro-label">Carbs</span>
+              <span class="macro-val"><strong id="carbConsumed">0</strong> / <span id="carbTarget">205</span> g</span>
+            </div>
+            <div class="progress-track"><div id="carbBar" class="progress-fill carb"></div></div>
+          </div>
+
+          <div class="macro-box">
+            <div class="macro-top">
+              <span class="macro-label">Fats</span>
+              <span class="macro-val"><strong id="fatConsumed">0</strong> / <span id="fatTarget">60</span> g</span>
+            </div>
+            <div class="progress-track"><div id="fatBar" class="progress-fill fat"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <!-- Checkable Daily Template Meals + Custom Logger -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Today's Meal Checklist</h2>
+            <span class="pill">Tap to log</span>
+          </div>
+          <div id="dailyMealsList" class="checklist"></div>
+
+          <hr class="divider" />
+
+          <h3>Quick-Add Extra / Restaurant Log</h3>
+          <form id="customFoodForm" class="inline-form">
+            <input type="text" id="customName" placeholder="e.g., Flat white or Nando's half chicken" required />
+            <input type="number" id="customCal" placeholder="kcal" min="0" required />
+            <input type="number" id="customPro" placeholder="Pro (g)" min="0" required />
+            <input type="number" id="customCarb" placeholder="Carb (g)" min="0" value="0" />
+            <input type="number" id="customFat" placeholder="Fat (g)" min="0" value="0" />
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+          <div id="customLogsList" class="custom-logs"></div>
+        </section>
+
+        <!-- Morning Weigh-In Tracker -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Morning Weigh-In Trend</h2>
+              <p class="muted">Weigh post-bathroom, pre-water. Target: -0.3 to -0.6 kg/wk.</p>
+            </div>
+          </div>
+
+          <div class="weight-stats">
+            <div class="stat-chip">
+              <span>Start</span>
+              <strong>74.60 kg</strong>
+            </div>
+            <div class="stat-chip">
+              <span>Latest</span>
+              <strong id="latestWeight">74.60 kg</strong>
+            </div>
+            <div class="stat-chip">
+              <span>7-Day Avg</span>
+              <strong id="avgWeight">74.60 kg</strong>
+            </div>
+            <div class="stat-chip">
+              <span>Net Change</span>
+              <strong id="deltaWeight">0.00 kg</strong>
+            </div>
+          </div>
+
+          <form id="weightForm" class="weight-form">
+            <input type="date" id="weightDate" required />
+            <input type="number" id="weightInput" step="0.05" min="40" max="150" placeholder="74.35" required />
+            <button type="submit" class="btn btn-primary">Log kg</button>
+          </form>
+
+          <div class="chart-wrap">
+            <svg id="weightChart" viewBox="0 0 420 150" preserveAspectRatio="none" aria-label="Weight Trend Chart"></svg>
+          </div>
+          <ul id="weightHistoryList" class="weight-history"></ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: 5-DAY MEAL PREP & UK SHOPPING LIST -->
+    <main id="tab-mealprep" class="tab-panel">
+      <div class="two-col">
+        <!-- Batch-Cook Workflow + Built-In Timers -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Sunday Batch-Cook Workflow (~65 Mins)</h2>
+              <p class="muted">Makes 5 lunches + 5 dinners (~1,955 kcal &amp; 148g protein/day).</p>
+            </div>
+          </div>
+
+          <div class="timer-bar">
+            <span class="timer-label">Kitchen Timers:</span>
+            <button class="btn btn-sm btn-outline timer-preset" data-mins="15">15m Rice</button>
+            <button class="btn btn-sm btn-outline timer-preset" data-mins="20">20m Chicken</button>
+            <button class="btn btn-sm btn-outline timer-preset" data-mins="25">25m Chilli</button>
+            <button class="btn btn-sm btn-outline timer-preset" data-mins="30">30m Potatoes</button>
+            <div class="timer-display">
+              <strong id="timerText">00:00</strong>
+              <button id="timerStopBtn" class="btn btn-xs btn-ghost">Stop</button>
+            </div>
+          </div>
+
+          <ol id="prepStepsList" class="prep-steps"></ol>
+        </section>
+
+        <!-- Checkable UK Supermarket Shopping List -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>UK Supermarket Shopping List</h2>
+              <p class="muted">Tesco / Sainsbury's / Aldi / Lidl quantities for 5 days.</p>
+            </div>
+            <div class="btn-group">
+              <button id="copyShopBtn" class="btn btn-sm btn-outline">Copy List</button>
+              <button id="clearShopBtn" class="btn btn-sm btn-ghost">Uncheck All</button>
+            </div>
+          </div>
+          <div id="shoppingListContainer"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: CALORIE TRACKING APPS & DAY 1 SETUP -->
+    <main id="tab-apps" class="tab-panel">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Day 1 App Macro Settings</h2>
+            <p class="muted">Override the app's automatic estimate with these exact climbing-adjusted targets.</p>
+          </div>
+          <button id="copyMacrosBtn" class="btn btn-primary btn-sm">Copy Targets</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="setting-tile"><span>Calories</span><strong>1,950 kcal</strong></div>
+          <div class="setting-tile"><span>Protein (30%)</span><strong>145 g</strong></div>
+          <div class="setting-tile"><span>Carbs (42%)</span><strong>205 g</strong></div>
+          <div class="setting-tile"><span>Fat (28%)</span><strong>60 g</strong></div>
+        </div>
+
+        <div class="callout">
+          <strong>Important Smartwatch Rule:</strong> Turn <em>off</em> "Add burned exercise calories back into daily goal." Fitness trackers overestimate climbing and 5K burn by 30–50%.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Best UK Calorie Tracking Apps</h2>
+            <p class="muted">Filter by free barcode scanner availability or UK supermarket accuracy.</p>
+          </div>
+          <select id="appFilter" class="select-input" aria-label="Filter Apps">
+            <option value="all">Show All Apps</option>
+            <option value="free-barcode">Free Barcode Scanner Only</option>
+            <option value="uk-db">Best UK Supermarket Database</option>
+          </select>
+        </div>
+        <div id="appsGrid" class="apps-grid"></div>
+      </section>
+    </main>
+
+    <!-- TAB 4: PUB & RESTAURANT ESTIMATOR -->
+    <main id="tab-restaurant" class="tab-panel">
+      <div class="two-col">
+        <!-- Hand-Portion Calculator -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Hand-Portion &amp; Oil Buffer Calculator</h2>
+              <p class="muted">Estimate restaurant meals without a scale, then push straight to your daily log.</p>
+            </div>
+          </div>
+
+          <div class="portion-controls">
+            <div class="portion-row">
+              <div>
+                <strong>Lean Protein (Palms)</strong>
+                <span class="muted">Chicken breast, steak, cod (~32g P / 210 kcal)</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-portion="leanPro" data-delta="-0.5">-</button>
+                <span id="val-leanPro">1</span>
+                <button type="button" data-portion="leanPro" data-delta="0.5">+</button>
+              </div>
+            </div>
+
+            <div class="portion-row">
+              <div>
+                <strong>Fatty Protein (Palms)</strong>
+                <span class="muted">Salmon, burger patty, ribs (~27g P / 350 kcal)</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-portion="fattyPro" data-delta="-0.5">-</button>
+                <span id="val-fattyPro">0</span>
+                <button type="button" data-portion="fattyPro" data-delta="0.5">+</button>
+              </div>
+            </div>
+
+            <div class="portion-row">
+              <div>
+                <strong>Carbs / Starches (Cupped Hands)</strong>
+                <span class="muted">Rice, chips, pasta, mash (~42g C / 215 kcal)</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-portion="carbs" data-delta="-0.5">-</button>
+                <span id="val-carbs">1</span>
+                <button type="button" data-portion="carbs" data-delta="0.5">+</button>
+              </div>
+            </div>
+
+            <div class="portion-row">
+              <div>
+                <strong>Cheese / Nuts / Avocado (Thumbs)</strong>
+                <span class="muted">~5g P / 10g F / 125 kcal</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-portion="fats" data-delta="-0.5">-</button>
+                <span id="val-fats">0</span>
+                <button type="button" data-portion="fats" data-delta="0.5">+</button>
+              </div>
+            </div>
+
+            <div class="portion-row">
+              <div>
+                <strong>Restaurant Oil / Butter Buffer</strong>
+                <span class="muted">Adds +240 kcal (2 tbsp hidden kitchen oil)</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="oilBufferToggle" checked />
+                <span>Include (+240 kcal)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="estimate-result">
+            <div>
+              <span class="muted">Estimated Meal Total</span>
+              <h3><span id="estCal">665</span> kcal &bull; <span id="estPro">36</span>g Protein</h3>
+              <p class="muted" id="estMacroSplit">Carbs: 42g | Fat: 34g</p>
+            </div>
+            <button id="logEstimateBtn" class="btn btn-primary">Log to Today</button>
+          </div>
+        </section>
+
+        <!-- Smart UK Pub Swaps & Calorie Banking -->
+        <section class="card">
+          <h2>Smart UK Pub &amp; Restaurant Swaps</h2>
+          <div id="pubSwapsList" class="swaps-list"></div>
+
+          <hr class="divider" />
+
+          <h3>Friday/Saturday Calorie Banking</h3>
+          <ul class="bullet-list">
+            <li><strong>Morning &amp; Lunch (~650 kcal | 85g P):</strong> 200g 0% Greek yogurt + berries for breakfast; large grilled chicken salad for lunch.</li>
+            <li><strong>Dinner Budget (~1,300 kcal):</strong> Leaves plenty of room for a steak/grill main, new potatoes, and 1–2 drinks without breaking your weekly deficit.</li>
+            <li><strong>Next Day Rule:</strong> Never starve yourself the day after—return straight to your 1,950 kcal baseline.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Load data first, then application logic -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
